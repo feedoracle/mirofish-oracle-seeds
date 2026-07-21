@@ -1,35 +1,193 @@
-"""FeedOracle MCP Client for seed generation."""
-import httpx, json, os, uuid
-from typing import Optional
+"""Strict JSON-RPC/MCP client used by the pre-ingestion seed adapter."""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+import uuid
+from dataclasses import dataclass
+from typing import Any, Mapping
+from urllib.parse import urlparse
+
+import httpx
+
+
+MCP_PROTOCOL_VERSION = "2025-03-26"
+
+
+class MCPError(RuntimeError):
+    """Base error for transport, protocol, and tool failures."""
+
+
+class MCPTransportError(MCPError):
+    pass
+
+
+class MCPProtocolError(MCPError):
+    pass
+
+
+class MCPToolError(MCPError):
+    pass
+
+
+@dataclass(frozen=True)
+class ToolCallResult:
+    data: Any
+    content_text: str
+    receipt: dict[str, Any] | None
+    raw_result: dict[str, Any]
+
+
+def _validate_endpoint(endpoint: str) -> None:
+    parsed = urlparse(endpoint)
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("MCP endpoint must be an absolute HTTPS URL")
+    if parsed.username or parsed.password:
+        raise ValueError("Credentials must not be embedded in the MCP URL")
+
 
 class FeedOracleMCP:
-    def __init__(self, endpoint="https://mcp.feedoracle.io/mcp", api_key=None):
+    """A minimal fail-closed MCP client.
+
+    It rejects HTTP failures, malformed JSON-RPC envelopes, JSON-RPC errors,
+    and MCP tool results marked ``isError``.
+    """
+
+    def __init__(
+        self,
+        endpoint: str = "https://mcp.feedoracle.io/mcp",
+        api_key: str | None = None,
+        *,
+        timeout: float = 30.0,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        _validate_endpoint(endpoint)
         self.endpoint = endpoint
         self.api_key = api_key or os.getenv("FEEDORACLE_API_KEY")
-        self.session_id = None
-        self.client = httpx.Client(timeout=30.0)
+        self.session_id: str | None = None
+        self._initialized = False
+        self.client = httpx.Client(
+            timeout=timeout,
+            transport=transport,
+            follow_redirects=False,
+            headers={"User-Agent": "mirofish-oracle-seeds/2.0"},
+        )
 
-    def _call(self, method, params=None):
+    def __enter__(self) -> "FeedOracleMCP":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    def _call(self, method: str, params: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        request_id = uuid.uuid4().hex
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
-        if self.session_id: headers["Mcp-Session-Id"] = self.session_id
-        r = self.client.post(self.endpoint, json={"jsonrpc":"2.0","id":str(uuid.uuid4())[:8],"method":method,"params":params or {}}, headers=headers)
-        if "mcp-session-id" in r.headers: self.session_id = r.headers["mcp-session-id"]
-        return r.json()
+        if self.session_id:
+            headers["Mcp-Session-Id"] = self.session_id
+        payload = {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "method": method,
+            "params": dict(params or {}),
+        }
+        try:
+            response = self.client.post(self.endpoint, json=payload, headers=headers)
+            response.raise_for_status()
+        except (httpx.HTTPError, httpx.InvalidURL) as exc:
+            raise MCPTransportError(f"MCP request failed for {method}: {exc}") from exc
 
-    def initialize(self):
-        return self._call("initialize", {"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"mirofish-seed","version":"1.0"}})
+        session_id = response.headers.get("mcp-session-id")
+        if session_id:
+            self.session_id = session_id
 
-    def list_tools(self):
-        return self._call("tools/list").get("result",{}).get("tools",[])
+        try:
+            body = response.json()
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise MCPProtocolError(f"MCP response for {method} is not JSON") from exc
+        if not isinstance(body, dict) or body.get("jsonrpc") != "2.0":
+            raise MCPProtocolError(f"Invalid JSON-RPC envelope for {method}")
+        if str(body.get("id")) != request_id:
+            raise MCPProtocolError(f"JSON-RPC id mismatch for {method}")
+        if "error" in body:
+            raise MCPProtocolError(f"JSON-RPC error for {method}: {body['error']}")
+        if not isinstance(body.get("result"), dict):
+            raise MCPProtocolError(f"Missing JSON-RPC result for {method}")
+        return body
 
-    def call_tool(self, name, arguments=None):
-        args = arguments or {}
-        if self.api_key: args["api_key"] = self.api_key
-        r = self._call("tools/call", {"name": name, "arguments": args})
-        content = r.get("result",{}).get("content",[{}])
-        return json.loads(content[0]["text"]) if content and content[0].get("text") else r
+    def initialize(self) -> dict[str, Any]:
+        body = self._call(
+            "initialize",
+            {
+                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "capabilities": {},
+                "clientInfo": {"name": "mirofish-oracle-seeds", "version": "2.0.0"},
+            },
+        )
+        result = body["result"]
+        if not result.get("protocolVersion"):
+            raise MCPProtocolError("Initialize response omitted protocolVersion")
+        self._initialized = True
+        return result
 
-    def close(self): self.client.close()
+    def _ensure_initialized(self) -> None:
+        if not self._initialized:
+            self.initialize()
 
-def quick_call(endpoint, tool, args=None, api_key=None):
-    c = FeedOracleMCP(endpoint, api_key); c.initialize(); r = c.call_tool(tool, args or {}); c.close(); return r
+    def list_tools(self) -> list[dict[str, Any]]:
+        self._ensure_initialized()
+        result = self._call("tools/list")["result"]
+        tools = result.get("tools")
+        if not isinstance(tools, list) or not all(isinstance(tool, dict) for tool in tools):
+            raise MCPProtocolError("tools/list returned an invalid tools collection")
+        return tools
+
+    def call_tool(self, name: str, arguments: Mapping[str, Any] | None = None) -> ToolCallResult:
+        self._ensure_initialized()
+        public_args = copy.deepcopy(dict(arguments or {}))
+        wire_args = copy.deepcopy(public_args)
+        if self.api_key:
+            wire_args["api_key"] = self.api_key
+        result = self._call(
+            "tools/call", {"name": name, "arguments": wire_args}
+        )["result"]
+        if result.get("isError") is True:
+            raise MCPToolError(f"Tool {name!r} returned isError=true")
+
+        blocks = result.get("content")
+        if not isinstance(blocks, list) or not blocks:
+            raise MCPProtocolError(f"Tool {name!r} returned no MCP content blocks")
+        texts = [block.get("text") for block in blocks if block.get("type") == "text"]
+        if not texts or not all(isinstance(text, str) for text in texts):
+            raise MCPProtocolError(f"Tool {name!r} returned no usable text content")
+        content_text = "\n".join(texts)
+        try:
+            data: Any = json.loads(content_text)
+        except json.JSONDecodeError:
+            data = content_text
+
+        meta = result.get("_meta") if isinstance(result.get("_meta"), dict) else {}
+        receipt = meta.get("grounding_receipt")
+        if receipt is not None and not isinstance(receipt, dict):
+            raise MCPProtocolError(f"Tool {name!r} returned a malformed grounding receipt")
+        return ToolCallResult(
+            data=data,
+            content_text=content_text,
+            receipt=receipt,
+            raw_result=result,
+        )
+
+    def close(self) -> None:
+        self.client.close()
+
+
+def quick_call(
+    endpoint: str,
+    tool: str,
+    args: Mapping[str, Any] | None = None,
+    api_key: str | None = None,
+) -> Any:
+    """Compatibility helper returning only the parsed tool content."""
+    with FeedOracleMCP(endpoint, api_key) as client:
+        return client.call_tool(tool, args).data

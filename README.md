@@ -1,179 +1,140 @@
-# 🐟 MiroFish × FeedOracle — Real-Time Oracle Data for Swarm Predictions
+# MiroFish pre-ingestion seeds from FeedOracle
 
-> **484 MCP tools** feeding live compliance, market, macro, and intelligence data into MiroFish simulations.
-> Every prediction grounded in cryptographically signed, evidence-grade data.
+[![CI](https://github.com/feedoracle/mirofish-oracle-seeds/actions/workflows/ci.yml/badge.svg)](https://github.com/feedoracle/mirofish-oracle-seeds/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[![MCP Tools](https://img.shields.io/badge/MCP_Tools-484-brightgreen)](https://mcp.feedoracle.io)
-[![Oracles](https://img.shields.io/badge/Oracles-44_Servers-blue)](https://feedoracle.io)
-[![MiCA](https://img.shields.io/badge/MiCA-105%2B_Stablecoins-orange)](https://feedoracle.io/ampel/)
-[![DORA](https://img.shields.io/badge/DORA-22_Assessment_Tools-red)](https://feedoracle.io/ampel/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+An **unofficial pre-ingestion adapter** that collects selected FeedOracle MCP
+responses, verifies their grounding receipts, and renders a Markdown seed that
+can be uploaded to MiroFish.
 
----
+This is not an official MiroFish project. It is not a native or real-time MCP
+integration. Current MiroFish runtime agents do not receive MCP tool access from
+this adapter.
 
-## The Problem
+## Exact data flow
 
-MiroFish simulations are only as good as their seed data. Most users paste news articles — **unstructured, unverified, stale**.
+```mermaid
+flowchart LR
+    A[Scenario definition] --> B[FeedOracle MCP calls]
+    B --> C[Receipt and schema verification]
+    C --> D[Markdown seed and provenance JSON]
+    D --> E[Manual upload to MiroFish]
+```
 
-What if your 10,000 simulated agents had access to:
-- Real-time stablecoin peg deviations (MiCA Art. 35)
-- Live reserve quality scores (MiCA Art. 24/25)
-- Macro economic risk composites (86 FRED series)
-- Sanctions screening results (EU/OFAC/UN)
-- DEX liquidity depth analysis
-- Carbon footprint per blockchain
-- Cryptographically signed evidence bundles
+The adapter is tested against MiroFish commit
+[`4ebb2ed6e9d33e12b6c06e59789ca6a14cd74661`](https://github.com/666ghj/MiroFish/commit/4ebb2ed6e9d33e12b6c06e59789ca6a14cd74661).
+At that commit, MiroFish accepts Markdown files during project creation. The
+commit pin describes tested compatibility; it is not an endorsement by the
+MiroFish maintainers.
 
-**This repo connects MiroFish to 484 MCP tools across 44 oracle servers.**
+## What version 2 verifies
 
----
+- Each required tool is advertised by `tools/list` at collection time.
+- Scenario arguments satisfy the tool's advertised JSON Schema.
+- HTTP errors, JSON-RPC errors, malformed envelopes, and `isError=true` fail the run.
+- ES256K signatures are checked against the public FeedOracle JWKS.
+- Receipt v0.4+ additionally requires a valid ML-DSA-65 signature.
+- The signed `input_hash` must match the arguments sent on the wire.
+- Every untruncated content block gets an adapter-side SHA-256 hash.
+- No artifact is written if any required call or verification fails.
 
-## Quick Start
+A valid grounding-receipt signature proves integrity of the signed receipt. The
+adapter separately hashes the content it places in the seed. It does not claim
+that an evidence indicator is a legal verdict, certification, investment
+recommendation, or prediction.
+
+## Install
+
+Python 3.11 or 3.12 is recommended to match the pinned MiroFish backend range.
 
 ```bash
-pip install -r requirements.txt
-python seeds/generate_seed.py --scenario usdt_mica_ban
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-Or connect any MCP client directly:
+## Generate a seed
+
 ```bash
-npx -y mcp-remote https://mcp.feedoracle.io/mcp
+python seeds/generate_seed.py --list
+python seeds/generate_seed.py \
+  --scenario usdt_mica_market_stress \
+  --output output/usdt_mica_market_stress.md
 ```
 
-**Claude Desktop / Cursor / Windsurf:**
-```json
-{
-  "mcpServers": {
-    "feedoracle": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://mcp.feedoracle.io/mcp"]
-    }
-  }
-}
+If an API key is required, prefer an environment variable so it does not enter
+shell history:
+
+```bash
+export FEEDORACLE_API_KEY='...'
+python seeds/generate_seed.py --scenario rlusd_integrity_review
 ```
 
----
+Successful generation writes two files:
 
-## 🎯 Pre-Built Simulation Scenarios
+- `*.md` — the complete, human-readable MiroFish seed.
+- `*.provenance.json` — machine-readable inputs, receipts, verification results,
+  hashes, adapter version, and tested MiroFish commit.
 
-| # | Scenario | Tools Used | Agents |
-|---|----------|------------|--------|
-| 1 | **USDT loses MiCA license** | mica_status, peg_deviation, market_liquidity, significant_issuer | 5,000 |
-| 2 | **DORA enforcement hits banks** | assess_all, gap_report, incident_report, vendor_risk | 3,000 |
-| 3 | **Stablecoin bank run** | peg_history, evidence_bundle, custody_risk, macro_risk | 10,000 |
-| 4 | **Fed rate shock on crypto** | macro_risk, fed_rates, yield_data, crypto_prices | 5,000 |
-| 5 | **EU bans non-compliant stablecoins** | mica_full_pack, compliance_preflight, evidence_leaderboard | 8,000 |
-| 6 | **Carbon credit crash** | carbon_eu_ets_price, carbon_footprint, ESG_scores | 3,000 |
-| 7 | **Insurance sector AI adoption** | insurance_tools, DORA_assessment, vendor_risk | 2,000 |
-| 8 | **DeFi protocol exploit** | crypto_prices, smart_money, DEX_liquidity, peg_deviations | 7,000 |
-| 9 | **Gold-backed stablecoin launch** | metals_gold, metals_silver, reserve_quality, mica_status | 4,000 |
-| 10 | **Global recession impact on RWA** | macro_risk, evidence_leaderboard, yield_data, rwa_scores | 6,000 |
+The API key is never written to either artifact.
 
----
+## Use with MiroFish
 
-## 📡 Available Oracle Servers (44)
+1. Run the generator and inspect both output files.
+2. Start MiroFish at the pinned commit or validate compatibility with a newer one.
+3. Create a MiroFish project and upload the generated `.md` file as seed material.
+4. Paste the seed's **Simulation requirement** into the project requirement field.
+5. Treat the generated report as a simulation, not as source evidence or a
+   regulatory conclusion.
 
-### 🏛️ Compliance & Regulation (20 Servers, 250+ Tools)
+The `.provenance.json` sidecar is for review and audit. MiroFish only needs the
+Markdown seed.
 
-| Oracle | Tools | Domain | Endpoint |
-|--------|-------|--------|----------|
-| **FeedOracle Core** | 33 | MiCA, DORA, RWA, Macro, ZK Proofs | `mcp.feedoracle.io/mcp` |
-| **DORA AmpelOracle** | 24 | DORA assessment, traffic-light | `feedoracle.io/ampel/mcp/` |
-| **MiCA Oracle** | 20 | Token/entity MiCA assessment | `feedoracle.io/mica-ampel/mcp/` |
-| **DORA Oracle** | 15 | CVE monitoring, ICT incidents | `tooloracle.io/dora/mcp/` |
-| **AML Oracle** | 12 | Sanctions, PEP, KYC | `tooloracle.io/aml/mcp/` |
-| **Insurance Oracle** | 12 | Solvency II, claims | `tooloracle.io/insurance/mcp/` |
-| **Incident Oracle** | 12 | ICT incidents (DORA Art.19) | `tooloracle.io/incident/mcp/` |
-| **Crypto Compliance** | 10 | Advanced crypto compliance | `tooloracle.io/crypto2/mcp/` |
-| **Contract Oracle** | 10 | ICT contracts (DORA Art.28) | `tooloracle.io/contract/mcp/` |
-| **Register Oracle** | 10 | ICT asset registers | `tooloracle.io/register/mcp/` |
-| **Policy Oracle** | 10 | ICT security policies | `tooloracle.io/policy/mcp/` |
-| **Access Oracle** | 10 | Access management | `tooloracle.io/access/mcp/` |
-| **Governance Oracle** | 10 | ICT governance (DORA Art.5) | `tooloracle.io/governance/mcp/` |
-| **Change Oracle** | 10 | Change management | `tooloracle.io/change/mcp/` |
-| **Resilience Oracle** | 10 | Business continuity | `tooloracle.io/resilience/mcp/` |
-| **Dependency Oracle** | 10 | ICT dependencies | `tooloracle.io/dependency/mcp/` |
-| **TLPT Oracle** | 10 | Penetration testing (Art.26) | `tooloracle.io/tlpt/mcp/` |
-| **Sharing Oracle** | 8 | Threat intelligence sharing | `tooloracle.io/sharing/mcp/` |
-| **Training Oracle** | 8 | ICT training & awareness | `tooloracle.io/training/mcp/` |
+## Included scenarios
 
-### 💰 Finance & Markets (8 Servers, 80+ Tools)
+| Scenario | Purpose |
+|---|---|
+| `usdt_mica_market_stress` | Hypothetical market response using current evidence as initial state |
+| `stablecoin_liquidity_shock` | Hypothetical redemption/liquidity propagation |
+| `rlusd_integrity_review` | Operational adoption scenario grounded in RLUSD evidence |
+| `dora_provider_outage` | Hypothetical ICT-provider outage for a demo entity |
+| `mica_evidence_comparison` | Comparison of evidence signals without legal verdicts |
 
-| Oracle | Tools | Domain | Endpoint |
-|--------|-------|--------|----------|
-| **Crypto Oracle** | 12 | BTC/ETH/SOL prices | `tooloracle.io/crypto/mcp/` |
-| **Macro Oracle** | 8 | FRED data, Fed rates | `tooloracle.io/macro/mcp/` |
-| **Yield Oracle** | 8 | DeFi/RWA yields | `tooloracle.io/yield/mcp/` |
-| **SmartMoney** | 8 | Whale tracking | `tooloracle.io/smart/mcp/` |
-| **Price Oracle** | 7 | Cross-market prices | `tooloracle.io/price/mcp/` |
-| **Invoice Oracle** | 10 | Invoice processing | `tooloracle.io/invoice/mcp/` |
-| **Carbon Oracle** | 11 | EU ETS, ESG | `tooloracle.io/carbon/mcp/` |
-| **Ecommerce** | 8 | Product data | `tooloracle.io/ecommerce/mcp/` |
+Scenario definitions and tool calls are in [`seeds/scenarios.py`](seeds/scenarios.py).
+There are no static claims about the total size of FeedOracle or OracleNet;
+inventories change and are discovered live where needed.
 
-### 🌍 Intelligence (8 Servers, 80+ Tools)
+## Reproducible checks
 
-| Oracle | Tools | Domain | Endpoint |
-|--------|-------|--------|----------|
-| **News Oracle** | 9 | Breaking news | `tooloracle.io/news/mcp/` |
-| **News Oracle 2** | 8 | Deep analysis | `tooloracle.io/news2/mcp/` |
-| **Rank Oracle** | 13 | SEO, SERP | `tooloracle.io/rank/mcp/` |
-| **Lead Oracle** | 7 | Prospecting | `tooloracle.io/lead/mcp/` |
-| **SEO Oracle** | 7 | On-page SEO | `tooloracle.io/seo2/mcp/` |
-| **Review Oracle** | 8 | Product reviews | `tooloracle.io/review/mcp/` |
-| **Meme Oracle** | 9 | Meme coins, trends | `tooloracle.io/meme/mcp/` |
-| **Shop Oracle** | 11 | E-commerce intel | `tooloracle.io/shop/mcp/` |
-
-### ✈️ Consumer & Lifestyle (7 Servers, 70+ Tools)
-
-| Oracle | Tools | Domain | Endpoint |
-|--------|-------|--------|----------|
-| **Weather** | 10 | Global weather | `tooloracle.io/weather/mcp/` |
-| **Sport** | 12 | Scores, standings | `tooloracle.io/sport/mcp/` |
-| **Movie** | 12 | Movie database | `tooloracle.io/movie/mcp/` |
-| **Map** | 12 | Geocoding, routing | `tooloracle.io/map/mcp/` |
-| **Job** | 8 | Job market | `tooloracle.io/job/mcp/` |
-| **Hotel** | 8 | Hotel search | `tooloracle.io/hotel/mcp/` |
-| **Flight** | 8 | Flight search | `tooloracle.io/flight/mcp/` |
-
----
-
-## 🔧 How It Works
-
-```
-┌─────────────────────┐     ┌──────────────────────────┐     ┌─────────────────────┐
-│  Seed Generator     │     │  44 Oracle Servers        │     │  MiroFish           │
-│  (this repo)        │────▶│  484 MCP Tools            │────▶│  Simulation Engine  │
-│                     │     │  ECDSA-Signed Evidence    │     │  5,000+ Agents      │
-│  generate_seed.py   │     │                          │     │  Prediction Report  │
-└─────────────────────┘     └──────────────────────────┘     └─────────────────────┘
+```bash
+python -m pip install -r requirements-dev.txt
+pytest -q
 ```
 
-1. Choose a scenario → 2. Generator calls FeedOracle MCP tools → 3. Structured seed document → 4. MiroFish ingests → 5. Agents simulate → 6. Prediction report
+CI runs offline with deterministic mock MCP responses and signing keys. It tests
+signature tampering, input-hash tampering, JSON-RPC failure handling, scenario
+consistency, complete rendering, and byte-for-byte deterministic output.
 
----
+## Security boundaries
 
-## 💰 Pricing
+- Only explicit HTTPS endpoints in `connectors/oracle_registry.py` are used.
+- The verifier refuses receipt-supplied JWKS locations other than the configured
+  FeedOracle JWKS.
+- Redirects are disabled for MCP and JWKS requests.
+- Generated artifacts may contain third-party data. Review them before sharing.
+- The adapter performs read-only collection. It does not pay, settle, sign
+  transactions, invoke MiroFish, or make autonomous decisions.
 
-| Package | Price | Units | Best For |
-|---------|-------|-------|----------|
-| **Welcome** | Free | 500 | Try it — register via `kya_register` |
-| **Starter** | €49/mo | 1,100 | Individual researchers |
-| **Growth** | €199/mo | 5,500 | Daily simulations |
-| **Pro** | €499/mo | 17,000 | Production pipelines |
-| **Enterprise** | €1,499/mo | 55,000 | Institutional use |
+See [SECURITY.md](SECURITY.md) for reporting and operational guidance.
 
-Annual: 2x bonus + 17% savings. Agents get HTTP 402 with self-service topup.
+## Independence and trademarks
 
----
+MiroFish is maintained by its own project authors. FeedOracle and OracleNet are
+independent third-party services. No affiliation, verification, or endorsement
+by the MiroFish maintainers is claimed. Product and project names belong to
+their respective owners.
 
-## 🔗 Links
+## License
 
-- **Dashboard:** [feedoracle.io/ampel/](https://feedoracle.io/ampel/)
-- **Console:** [feedoracle.io/console/](https://feedoracle.io/console/)
-- **MCP:** `https://mcp.feedoracle.io/mcp`
-- **Whitepaper:** [feedoracle.io/whitepaper.html](https://feedoracle.io/whitepaper.html)
-- **MiroFish:** [github.com/666ghj/MiroFish](https://github.com/666ghj/MiroFish)
-
----
-
-*Built by [FeedOracle](https://feedoracle.io) — Evidence-grade data infrastructure for regulated workflows.*
+MIT. See [LICENSE](LICENSE).

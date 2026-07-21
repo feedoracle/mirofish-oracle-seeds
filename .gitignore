@@ -1,6 +1,6 @@
+.venv/
+.deps/
 __pycache__/
-*.pyc
-.env
-seed_*.md
-*.egg-info/
-venv/
+.pytest_cache/
+*.py[cod]
+output/
