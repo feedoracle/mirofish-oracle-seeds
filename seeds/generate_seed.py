@@ -23,7 +23,8 @@ if str(ROOT) not in sys.path:
 from connectors.feedoracle_mcp import FeedOracleMCP, MCPError, ToolCallResult
 from connectors.oracle_registry import get_endpoint
 from connectors.receipt_verifier import fetch_jwks, verify_receipt
-from seeds.scenarios import SCENARIOS, Scenario, ToolRequest
+from seeds.narrative import MAX_NARRATIVE_CHARS, render_section
+from seeds.scenarios import SCENARIOS, Scenario
 
 
 MIROFISH_COMMIT = "4ebb2ed6e9d33e12b6c06e59789ca6a14cd74661"
@@ -179,9 +180,24 @@ def render_markdown(manifest: dict[str, Any]) -> str:
         "",
         scenario["simulation_requirement"],
         "",
-        "## Observed source records",
+        "## Ingestion narrative",
+        "",
+        "Each paragraph below is a self-contained statement generated from the collected",
+        "response by fixed templates. No value is inferred, summarised or rounded. The",
+        "complete raw responses follow in the audit appendix.",
         "",
     ]
+    lines.extend(render_section(manifest["records"]))
+    lines.extend(
+        [
+            "## Raw audit appendix",
+            "",
+            "Complete, unmodified responses with receipts and verification results. The",
+            "adapter content hash covers the payload the adapter stored; it is computed",
+            "locally and is not itself signed by the server receipt.",
+            "",
+        ]
+    )
     for index, record in enumerate(manifest["records"], 1):
         verification = record["verification"]
         lines.extend(
