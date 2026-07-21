@@ -113,4 +113,4 @@ def test_readme_contains_no_old_static_inventory_claims():
     readme = open("README.md", encoding="utf-8").read()
     assert "484 MCP tools" not in readme
     assert "44 oracle servers" not in readme.lower()
-    assert "runtime agents do not receive MCP tool access" in readme
+    assert "receive no\n> MCP access from this repository" in readme
