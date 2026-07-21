@@ -1,6 +1,11 @@
+.venv/
+.deps/
 __pycache__/
-*.pyc
+.pytest_cache/
+*.py[cod]
+output/
+
+# never commit credentials
 .env
-seed_*.md
-*.egg-info/
-venv/
+.env.*
+!.env.example

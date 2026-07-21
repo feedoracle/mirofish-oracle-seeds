@@ -1,0 +1,1823 @@
+{
+  "_comment": "Frozen public tool inventory of the three endpoints used by the bundled scenarios. Captured read-only so the suite can validate scenario arguments offline against the schemas the servers actually advertise. Names and JSON Schemas only - no credentials, no personal data, no response payloads.",
+  "captured_at": "2026-07-21T14:00:00Z",
+  "endpoints": {
+    "dora_ampel": {
+      "tool_count": 50,
+      "tools": [
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "article": {
+                "description": "e.g. Art. 28",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "article_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "assess_all"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "limit": {
+                "description": "Max entries",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": "audit_trail"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "force_refresh": {
+                "description": "Force fresh API call (default true)",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "name": "azure_ad_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "approver_name": {
+                "type": "string"
+              },
+              "approver_role": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "report_id": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bafin_approve_send"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "affected_clients": {
+                "type": "string"
+              },
+              "affected_services": {
+                "type": "string"
+              },
+              "classification": {
+                "description": "major | significant | minor",
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "incident_id": {
+                "type": "string"
+              },
+              "remediation": {
+                "type": "string"
+              },
+              "report_type": {
+                "description": "initial | intermediate | final",
+                "type": "string"
+              },
+              "root_cause": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bafin_report_draft"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "board_summary"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "approved_by": {
+                "description": "Name + role of approver (e.g. Dr. Mueller, CISO)",
+                "type": "string"
+              },
+              "reject": {
+                "description": "Set true to reject instead of approve",
+                "type": "boolean"
+              },
+              "rejection_reason": {
+                "description": "Reason for rejection (if rejecting)",
+                "type": "string"
+              },
+              "resolution_id": {
+                "description": "Resolution ID from bridge_resolve",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bridge_approve"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bridge_report"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "check_id": {
+                "description": "Check to resolve: art30_c1, art30_c2, art30_c3, art8_c3, art31_c1",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              },
+              "expiry_days": {
+                "description": "Days until resolution expires (default 30)",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bridge_resolve"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bridge_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID for cross-refs",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bus_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "cif_clauses": {
+                "description": "CIF clauses if applicable",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "exit_strategy": {
+                "description": "Exit strategy documented?",
+                "type": "boolean"
+              },
+              "is_cif": {
+                "description": "Is this a CIF (Critical/Important Function) provider?",
+                "type": "boolean"
+              },
+              "provider_id": {
+                "description": "Provider ID",
+                "type": "string"
+              },
+              "standard_clauses": {
+                "description": "Present standard clauses: service_description, data_location, data_protection, service_availability_sla, incident_notification, audit_right, termination_notice, cooperation_with_authorities",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "name": "check_contract"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "collect_art10"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "document_id": {
+                "description": "Document ID from contract_upload",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "contract_analyze"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "contract_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "contract_text": {
+                "description": "Contract text (extracted from PDF)",
+                "type": "string"
+              },
+              "document_type": {
+                "description": "ict_outsourcing_agreement | dpa | sla | master_service_agreement",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "file_name": {
+                "description": "Original file name",
+                "type": "string"
+              },
+              "provider_name": {
+                "description": "Provider name",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "contract_upload"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_type": {
+                "description": "Type",
+                "type": "string"
+              },
+              "jurisdiction": {
+                "type": "string"
+              },
+              "lei": {
+                "type": "string"
+              },
+              "name": {
+                "description": "Entity name",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "create_entity"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_name": {
+                "description": "Institute name",
+                "type": "string"
+              },
+              "entity_type": {
+                "description": "credit_institution|payment_institution|insurance_undertaking|asset_management|credit_institution_casp",
+                "type": "string"
+              },
+              "jurisdiction": {
+                "description": "DE|AT|FR|etc",
+                "type": "string"
+              },
+              "providers": {
+                "description": "Comma-separated provider names: AWS,SWIFT,Finastra",
+                "enum": [
+                  "AWS",
+                  "SWIFT"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "create_trial"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "checks": {
+                "description": "Comma-separated check IDs or omit for all",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity to assess",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "cross_oracle_assess"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "cross_regulation_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "cve_id": {
+                "description": "CVE identifier",
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "vendor": {
+                "description": "Vendor/software name to check",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "cve_asset_map"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "dependency_graph"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "entity_list"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (empty=all)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "escalation_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "article": {
+                "description": "DORA article e.g. Art. 10",
+                "type": "string"
+              },
+              "check_id": {
+                "description": "Specific check ID",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "evidence_pack"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "evidence_summary"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional, checks all)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "freshness_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "gap_report"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              },
+              "format": {
+                "default": "json",
+                "description": "json (meta) or pdf (download)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "generate_report"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "trial_id": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "generate_trial_report"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "health_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "log | classify | notify | close",
+                "type": "string"
+              },
+              "classification": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "incident_id": {
+                "type": "string"
+              },
+              "lessons_learned": {
+                "type": "string"
+              },
+              "report_type": {
+                "type": "string"
+              },
+              "root_cause": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "incident_flow"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "contract_text": {
+                "description": "Contract text (plain text from PDF). Paste key sections.",
+                "type": "string"
+              },
+              "provider_name": {
+                "description": "Provider name e.g. Salesforce",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "llm_clause_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID to onboard",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "onboard_entity"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "ping"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "dora_article": {
+                "description": "dora_art5|dora_art6|dora_art8|dora_art10|dora_art11|dora_art17|dora_art28|dora_art30",
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "policy_draft"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "provider_country_risk"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "readiness_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "days_back": {
+                "description": "Check items from last N days (default: 7)",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": "reg_watchdog"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "annual_cost_eur": {
+                "type": "number"
+              },
+              "certifications": {
+                "type": "string"
+              },
+              "contract_end": {
+                "type": "string"
+              },
+              "contract_start": {
+                "type": "string"
+              },
+              "criticality": {
+                "description": "critical, important, standard",
+                "type": "string"
+              },
+              "data_location": {
+                "description": "Where data is stored e.g. EU (Frankfurt)",
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "headquarters": {
+                "description": "Country e.g. Luxembourg, Germany",
+                "type": "string"
+              },
+              "lei": {
+                "description": "Legal Entity Identifier",
+                "type": "string"
+              },
+              "provider_name": {
+                "description": "Provider name e.g. Amazon Web Services EMEA SARL",
+                "type": "string"
+              },
+              "provider_type": {
+                "description": "cloud_infrastructure, saas_application, core_banking, cybersecurity, etc.",
+                "type": "string"
+              },
+              "services": {
+                "description": "Services provided",
+                "type": "string"
+              },
+              "substitutability": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "register_provider"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "dora_article": {
+                "description": "DORA article ID (e.g. dora_art28)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "regulation_impact"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "finding_id": {
+                "description": "Finding ID to re-test",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "retest_finding"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "run_escalation"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "trial_id": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "run_trial_assessment"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "score_trend"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "days_back": {
+                "description": "Days to look back (default 30)",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": "servicenow_sync"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted_by": {
+                "description": "Name (for accept_risk)",
+                "type": "string"
+              },
+              "action": {
+                "description": "claim | plan | request_retest | close | accept_risk",
+                "type": "string"
+              },
+              "actor": {
+                "description": "Who is performing this action",
+                "type": "string"
+              },
+              "expiry_days": {
+                "description": "Risk acceptance expiry days (default 90)",
+                "type": "integer"
+              },
+              "finding_id": {
+                "description": "Finding ID",
+                "type": "string"
+              },
+              "owner": {
+                "description": "New owner (for claim)",
+                "type": "string"
+              },
+              "reason": {
+                "description": "Close reason (for close)",
+                "type": "string"
+              },
+              "remediation_plan": {
+                "description": "Remediation plan text (for plan)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "update_finding"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "provider_name": {
+                "description": "Provider name (e.g. AWS, Finastra)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "whatif_provider"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "check_id": {
+                "description": "Check ID",
+                "type": "string"
+              },
+              "days": {
+                "description": "Days stale (default 30)",
+                "type": "integer"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "whatif_stale"
+        }
+      ]
+    },
+    "feedoracle_core": {
+      "tool_count": 25,
+      "tools": [
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "symbol": {
+                "description": "Token symbol",
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "type": "object"
+          },
+          "name": "ai_explain"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "frameworks": {
+                "default": [
+                  "mica",
+                  "macro"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "symbol": {
+                "description": "Token symbol",
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "type": "object"
+          },
+          "name": "ai_provenance"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "question": {
+                "description": "Natural language question",
+                "type": "string"
+              },
+              "symbol": {
+                "description": "Optional token symbol override",
+                "type": "string"
+              }
+            },
+            "required": [
+              "question"
+            ],
+            "type": "object"
+          },
+          "name": "ai_query"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "action_taken": {
+                "type": "string"
+              },
+              "decision": {
+                "type": "string"
+              },
+              "decision_type": {
+                "default": "compliance_check",
+                "type": "string"
+              },
+              "evidence_request_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "jurisdiction": {
+                "default": "EU",
+                "type": "string"
+              },
+              "reasoning": {
+                "type": "string"
+              },
+              "target_asset": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "decision",
+              "reasoning",
+              "evidence_request_ids"
+            ],
+            "type": "object"
+          },
+          "name": "audit_log"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "client_id": {
+                "type": "string"
+              },
+              "limit": {
+                "default": 20,
+                "type": "integer"
+              },
+              "target_asset": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "client_id"
+            ],
+            "type": "object"
+          },
+          "name": "audit_query"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "client_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "client_id"
+            ],
+            "type": "object"
+          },
+          "name": "audit_verify"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "default": "swap",
+                "description": "Action: swap, transfer, custody",
+                "type": "string"
+              },
+              "jurisdiction": {
+                "default": "EU",
+                "description": "Jurisdiction: EU, US, UK",
+                "enum": [
+                  "EU",
+                  "US",
+                  "UK"
+                ],
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token symbol e.g. USDC, RLUSD, USDT",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "compliance_preflight"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "protocol": {
+                "description": "Protocol name or slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "protocol"
+            ],
+            "type": "object"
+          },
+          "name": "custody_risk"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "token_symbol": {
+                "description": "Token symbol",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "document_compliance"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "asset": {
+                "description": "Token symbol: USDC, EURC, RLUSD",
+                "enum": [
+                  "USDC",
+                  "EURC",
+                  "RLUSD"
+                ],
+                "type": "string"
+              },
+              "frameworks": {
+                "default": [
+                  "mica",
+                  "dora",
+                  "rwa",
+                  "macro",
+                  "stablecoin_risk"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "asset"
+            ],
+            "type": "object"
+          },
+          "name": "evidence_bundle"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "top_n": {
+                "default": 15,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": "evidence_leaderboard"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "protocol": {
+                "description": "Protocol name or slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "protocol"
+            ],
+            "type": "object"
+          },
+          "name": "evidence_profile"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "token_symbol": {
+                "description": "Token symbol",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "interest_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "agent_name": {
+                "type": "string"
+              },
+              "agent_purpose": {
+                "type": "string"
+              },
+              "owner_email": {
+                "type": "string"
+              },
+              "owner_jurisdiction": {
+                "default": "EU",
+                "type": "string"
+              },
+              "owner_org": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "agent_name",
+              "agent_purpose",
+              "owner_org",
+              "owner_email"
+            ],
+            "type": "object"
+          },
+          "name": "kya_register"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "client_id": {
+                "description": "Your OAuth client_id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "client_id"
+            ],
+            "type": "object"
+          },
+          "name": "kya_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "protocol": {
+                "description": "Protocol name or slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "protocol"
+            ],
+            "type": "object"
+          },
+          "name": "market_liquidity"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "token_symbol": {
+                "description": "Token symbol e.g. EURC, USDC, RLUSD",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "mica_full_pack"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "mica_market_overview"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "token_symbol": {
+                "description": "Stablecoin symbol e.g. USDC, EURC, USDT",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "mica_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "token_symbol": {
+                "description": "Token symbol e.g. EURC, USDT",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "peg_deviation"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "token_symbol": {
+                "description": "Token symbol",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "peg_history"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "ping"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "token_symbol": {
+                "description": "Token symbol",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "reserve_quality"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "rlusd_integrity"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "token_symbol": {
+                "description": "Token symbol",
+                "type": "string"
+              }
+            },
+            "required": [
+              "token_symbol"
+            ],
+            "type": "object"
+          },
+          "name": "significant_issuer"
+        }
+      ]
+    },
+    "mica_ampel": {
+      "tool_count": 24,
+      "tools": [
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "article": {
+                "description": "e.g. Art. 35",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "article_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "assess_entity"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token e.g. USDC, USDT, EURC, RLUSD",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "assess_token"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              },
+              "limit": {
+                "description": "Max entries",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": "audit_trail"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "approved_by": {
+                "description": "Name + role of approver",
+                "type": "string"
+              },
+              "reject": {
+                "description": "Set true to reject",
+                "type": "boolean"
+              },
+              "rejection_reason": {
+                "description": "Reason for rejection",
+                "type": "string"
+              },
+              "resolution_id": {
+                "description": "Resolution ID from bridge_resolve",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bridge_approve"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "check_id": {
+                "description": "Check ID e.g. art35_c1, art24_c3",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "expiry_days": {
+                "description": "Days until expiry (default 30)",
+                "type": "integer"
+              },
+              "token_symbol": {
+                "description": "Token e.g. USDC",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bridge_resolve"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Filter by token",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bridge_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID for cross-refs",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "bus_status"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_type": {
+                "description": "CASP, Bank, Verwahrer",
+                "type": "string"
+              },
+              "jurisdiction": {
+                "description": "DE, AT",
+                "type": "string"
+              },
+              "lei": {
+                "description": "LEI",
+                "type": "string"
+              },
+              "name": {
+                "description": "Entity name",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "create_entity"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "status, assess, or reference",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token for assess action",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "eidas_timestamp"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional, uses first)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "entity_ampel"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "entity_list"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "max_age_days": {
+                "description": "Max evidence age in days (default 7)",
+                "type": "integer"
+              },
+              "token_symbol": {
+                "description": "Token (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "freshness_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "gap_report"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token e.g. USDC",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "generate_report"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "health_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "classify, delay, or status",
+                "type": "string"
+              },
+              "approved_by": {
+                "description": "Person signing the decision",
+                "type": "string"
+              },
+              "delay_reason": {
+                "description": "Reason for delay (Art. 88(2))",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "event_description": {
+                "description": "Description of the event",
+                "type": "string"
+              },
+              "event_type": {
+                "description": "reserve_breach, peg_deviation, regulatory_action, management_change, material_event, partnership, technical_upgrade",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "insider_escalation"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "issuer_list"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "issuer_id": {
+                "description": "Issuer ID or name e.g. circle, tether, ripple",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "issuer_profile"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "relationship": {
+                "description": "custody, trading, settlement",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token e.g. USDC",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "link_token"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "days_back": {
+                "description": "Check items from last N days (default 7)",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": "mica_watchdog"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "description": "Entity ID (optional)",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token e.g. USDC, USDT, EURC",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "readiness_check"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "detect, escalate, or status",
+                "type": "string"
+              },
+              "approved_by": {
+                "description": "Surveillance Officer signing the escalation",
+                "type": "string"
+              },
+              "description": {
+                "description": "Signal description",
+                "type": "string"
+              },
+              "entity_id": {
+                "description": "Entity ID",
+                "type": "string"
+              },
+              "signal_type": {
+                "description": "wash_trading, spoofing, insider_trading, market_manipulation, front_running, pump_dump, unusual_volume, concentration",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "stor_workflow"
+        },
+        {
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "description": "ixbrl or xhtml",
+                "type": "string"
+              },
+              "token_symbol": {
+                "description": "Token e.g. USDC, USDT, EURC",
+                "type": "string"
+              },
+              "url": {
+                "description": "Whitepaper URL (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "validate_whitepaper"
+        }
+      ]
+    }
+  }
+}
