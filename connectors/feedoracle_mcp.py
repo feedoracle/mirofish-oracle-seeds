@@ -81,9 +81,21 @@ class FeedOracleMCP:
     def __exit__(self, *_: object) -> None:
         self.close()
 
+    def _auth_headers(self) -> dict[str, str]:
+        """Return the credential header, if a key is configured.
+
+        FeedOracle MCP servers read the credential from the ``X-API-Key``
+        request header. It is never a tool argument: the advertised tool
+        schemas declare ``additionalProperties: false``, so an ``api_key``
+        entry inside ``params.arguments`` is rejected and would additionally
+        corrupt the receipt's signed ``input_hash``.
+        """
+        return {"X-API-Key": self.api_key} if self.api_key else {}
+
     def _call(self, method: str, params: Mapping[str, Any] | None = None) -> dict[str, Any]:
         request_id = uuid.uuid4().hex
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        headers.update(self._auth_headers())
         if self.session_id:
             headers["Mcp-Session-Id"] = self.session_id
         payload = {
@@ -145,10 +157,10 @@ class FeedOracleMCP:
 
     def call_tool(self, name: str, arguments: Mapping[str, Any] | None = None) -> ToolCallResult:
         self._ensure_initialized()
-        public_args = copy.deepcopy(dict(arguments or {}))
-        wire_args = copy.deepcopy(public_args)
-        if self.api_key:
-            wire_args["api_key"] = self.api_key
+        # The arguments go on the wire exactly as declared by the scenario.
+        # Credentials travel in the X-API-Key header (see _auth_headers), so the
+        # bytes hashed into the receipt's input_hash are the public arguments.
+        wire_args = copy.deepcopy(dict(arguments or {}))
         result = self._call(
             "tools/call", {"name": name, "arguments": wire_args}
         )["result"]

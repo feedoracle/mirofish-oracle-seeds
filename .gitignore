@@ -4,3 +4,8 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 output/
+
+# never commit credentials
+.env
+.env.*
+!.env.example

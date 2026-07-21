@@ -61,13 +61,6 @@ def _schema_by_name(tools: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     }
 
 
-def _wire_arguments(arguments: dict[str, Any], api_key: str | None) -> dict[str, Any]:
-    result = dict(arguments)
-    if api_key:
-        result["api_key"] = api_key
-    return result
-
-
 def collect(
     scenario: Scenario,
     *,
@@ -108,20 +101,9 @@ def collect(
             if jwks is None:
                 jwks = fetch_jwks(endpoint.jwks_url)
                 supplied_jwks[endpoint.jwks_url] = jwks
-            verification = verify_receipt(
-                result.receipt,
-                _wire_arguments(request.arguments, client.api_key),
-                jwks,
-            )
-            # Deployments may deliberately exclude an authentication field from
-            # the signed request hash. In that case, verify the public tool
-            # arguments while still keeping the credential out of all artifacts.
-            if client.api_key and not verification.input_hash_valid:
-                verification = verify_receipt(
-                    result.receipt,
-                    request.arguments,
-                    jwks,
-                )
+            # Credentials travel in a header, so the signed input_hash covers
+            # exactly the public arguments. One verification, no retry.
+            verification = verify_receipt(result.receipt, request.arguments, jwks)
             if not verification.valid:
                 raise MCPError(
                     f"Receipt verification failed for {request.tool!r}: "
