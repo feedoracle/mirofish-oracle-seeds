@@ -14,6 +14,7 @@ import httpx
 
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
+MAX_TOOL_PAGES = 50
 
 
 class MCPError(RuntimeError):
@@ -128,6 +129,19 @@ class FeedOracleMCP:
             raise MCPProtocolError(f"Missing JSON-RPC result for {method}")
         return body
 
+    def _notify(self, method: str, params: Mapping[str, Any] | None = None) -> None:
+        """Send a JSON-RPC notification (no ``id``, no response body expected)."""
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        headers.update(self._auth_headers())
+        if self.session_id:
+            headers["Mcp-Session-Id"] = self.session_id
+        payload = {"jsonrpc": "2.0", "method": method, "params": dict(params or {})}
+        try:
+            response = self.client.post(self.endpoint, json=payload, headers=headers)
+            response.raise_for_status()
+        except (httpx.HTTPError, httpx.InvalidURL) as exc:
+            raise MCPTransportError(f"MCP notification {method} failed: {exc}") from exc
+
     def initialize(self) -> dict[str, Any]:
         body = self._call(
             "initialize",
@@ -140,6 +154,9 @@ class FeedOracleMCP:
         result = body["result"]
         if not result.get("protocolVersion"):
             raise MCPProtocolError("Initialize response omitted protocolVersion")
+        # The MCP lifecycle requires the client to confirm initialization before
+        # it issues any other request. This is a notification: no id, no result.
+        self._notify("notifications/initialized")
         self._initialized = True
         return result
 
@@ -148,12 +165,48 @@ class FeedOracleMCP:
             self.initialize()
 
     def list_tools(self) -> list[dict[str, Any]]:
+        """Return every advertised tool, following ``nextCursor`` pagination.
+
+        A tool may only be declared missing after the last page was read, so
+        pagination is exhausted before the caller decides anything. Repeated or
+        malformed cursors fail closed instead of silently truncating the list.
+        """
         self._ensure_initialized()
-        result = self._call("tools/list")["result"]
-        tools = result.get("tools")
-        if not isinstance(tools, list) or not all(isinstance(tool, dict) for tool in tools):
-            raise MCPProtocolError("tools/list returned an invalid tools collection")
-        return tools
+        collected: list[dict[str, Any]] = []
+        names: set[str] = set()
+        seen_cursors: set[str] = set()
+        cursor: str | None = None
+        for _ in range(MAX_TOOL_PAGES):
+            params = {"cursor": cursor} if cursor else {}
+            result = self._call("tools/list", params)["result"]
+            tools = result.get("tools")
+            if not isinstance(tools, list) or not all(isinstance(tool, dict) for tool in tools):
+                raise MCPProtocolError("tools/list returned an invalid tools collection")
+            for tool in tools:
+                name = tool.get("name")
+                if not isinstance(name, str):
+                    raise MCPProtocolError("tools/list returned a tool without a name")
+                if name in names:
+                    previous = next(t for t in collected if t.get("name") == name)
+                    if previous.get("inputSchema") != tool.get("inputSchema"):
+                        raise MCPProtocolError(
+                            f"tools/list advertised {name!r} twice with conflicting schemas"
+                        )
+                    continue
+                names.add(name)
+                collected.append(tool)
+            next_cursor = result.get("nextCursor")
+            if next_cursor in (None, ""):
+                return collected
+            if not isinstance(next_cursor, str):
+                raise MCPProtocolError("tools/list returned a non-string nextCursor")
+            if next_cursor in seen_cursors:
+                raise MCPProtocolError("tools/list returned a repeating cursor")
+            seen_cursors.add(next_cursor)
+            cursor = next_cursor
+        raise MCPProtocolError(
+            f"tools/list exceeded the safe page limit of {MAX_TOOL_PAGES}"
+        )
 
     def call_tool(self, name: str, arguments: Mapping[str, Any] | None = None) -> ToolCallResult:
         self._ensure_initialized()

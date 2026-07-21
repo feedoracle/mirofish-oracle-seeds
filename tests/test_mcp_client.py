@@ -20,11 +20,18 @@ def _response(request: httpx.Request, result: dict):
     )
 
 
+def _is_notification(payload: dict) -> bool:
+    """MCP notifications carry no id and expect no result body."""
+    return "id" not in payload
+
+
 def test_complete_content_is_preserved():
     long_value = "x" * 5000
 
     def handler(request: httpx.Request):
         payload = json.loads(request.content)
+        if _is_notification(payload):
+            return httpx.Response(202)
         if payload["method"] == "initialize":
             return _response(request, {"protocolVersion": "2025-03-26"})
         return _response(
@@ -65,6 +72,8 @@ def test_json_rpc_error_fails_closed():
 def test_mcp_is_error_fails_closed():
     def handler(request: httpx.Request):
         payload = json.loads(request.content)
+        if _is_notification(payload):
+            return httpx.Response(202)
         if payload["method"] == "initialize":
             return _response(request, {"protocolVersion": "2025-03-26"})
         return _response(

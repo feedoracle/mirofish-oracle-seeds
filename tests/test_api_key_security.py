@@ -24,6 +24,8 @@ def _recording_transport(seen: list[httpx.Request]):
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
         payload = json.loads(request.content)
+        if "id" not in payload:  # notification
+            return httpx.Response(202)
         if payload["method"] == "initialize":
             result = {"protocolVersion": "2025-03-26"}
         elif payload["method"] == "tools/list":
